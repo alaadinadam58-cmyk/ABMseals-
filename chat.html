@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دردشة بسيطة</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b141a;
+      color: white;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    header {
+      background: #202c33;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .msg {
+      background: #202c33;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      max-width: 70%;
+    }
+
+    .me {
+      background: #005c4b;
+      margin-left: auto;
+    }
+
+    #inputBox {
+      display: flex;
+      padding: 10px;
+      background: #202c33;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    button {
+      margin-right: 10px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #00a884;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>دردشة فورية</header>
+
+  <div id="chat"></div>
+
+  <div id="inputBox">
+    <input id="message" placeholder="اكتب رسالة..." />
+    <button onclick="sendMessage()">إرسال</button>
+  </div>
+
+  <script>
+    // ضع بيانات مشروعك من Firebase هنا
+    const firebaseConfig = {
+
+  apiKey: "AIzaSyA1NZmA_pR8OJd61tCTLZBVHZMMuBfazHs",
+
+  authDomain: "jamba-55288.firebaseapp.com",
+
+  projectId: "jamba-55288",
+
+  storageBucket: "jamba-55288.firebasestorage.app",
+
+  messagingSenderId: "583025293790",
+
+  appId: "1:583025293790:web:d85eb471d119246bd6854f",
+
+  measurementId: "G-M6R1JZR31N"
+
+};
+
+
+
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // تسجيل دخول مجهول
+    auth.signInAnonymously();
+
+    const chatDiv = document.getElementById("chat");
+
+    // قراءة الرسائل لحظياً
+    db.collection("messages")
+      .orderBy("time")
+      .onSnapshot((snapshot) => {
+        chatDiv.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const msg = doc.data();
+          const div = document.createElement("div");
+          div.className = "msg" + (msg.uid === auth.currentUser.uid ? " me" : "");
+          div.textContent = msg.text;
+          chatDiv.appendChild(div);
+        });
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+      });
+
+    // إرسال رسالة
+    function sendMessage() {
+      const input = document.getElementById("message");
+      const text = input.value.trim();
+      if (!text) return;
+
+      db.collection("messages").add({
+        text: text,
+        uid: auth.currentUser.uid,
+        time: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
